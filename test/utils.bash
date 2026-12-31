@@ -77,10 +77,10 @@ make_test_snapshots() {
       RETURN_CODE_EXPECTED=$?
       echo -n "$RETURN_CODE_EXPECTED" > "$FBASE.returncode.expected"
       set -e
-      sed -i 's/\r//g' $FBASE.stdout.expected
-      # sed -i 's#[a-zA-Z0-9\/\:]*/test/gamescripts/Fallout2_Restoration_Project/scripts_src/#/scripts_src/#g' "$FBASE.stdout.expected" # On wine absolute paths can be different
-      sed -i 's#[a-zA-Z0-9\/\:]*/test/gamescripts/#/#g' "$FBASE.stdout.expected" # On wine absolute paths can be different
-      sed -i 's#[a-zA-Z0-9\/\:]*/test/embedded/#/#g' "$FBASE.stdout.expected" # On wine absolute paths can be different
+      perl -pi -e 's/\r//g' $FBASE.stdout.expected
+      # perl -pi -e 's#[a-zA-Z0-9\/\:]*/test/gamescripts/Fallout2_Restoration_Project/scripts_src/#/scripts_src/#g' "$FBASE.stdout.expected" # On wine absolute paths can be different
+      perl -pi -e 's#[a-zA-Z0-9\/\:]*/test/gamescripts/#/#g' "$FBASE.stdout.expected" # On wine absolute paths can be different
+      perl -pi -e 's#[a-zA-Z0-9\/\:]*/test/embedded/#/#g' "$FBASE.stdout.expected" # On wine absolute paths can be different
 
       echo "  Done, return code $RETURN_CODE_EXPECTED"
 
@@ -146,7 +146,7 @@ run_tests() {
         EXPECTED_SUCCESSFULL_COMPILED_FILES=$((EXPECTED_SUCCESSFULL_COMPILED_FILES + 1))
     fi
     # On Windows it might checkout files and automatically use CLRF line endings
-    sed -i 's/\r//g' "$FBASE.stdout.expected"
+    perl -pi -e 's/\r//g' "$FBASE.stdout.expected"
 
     # Obvserved build
     set +e
@@ -155,9 +155,9 @@ run_tests() {
       "$FNAME" -o "$FBASE.int.observed" > "$FBASE.stdout.observed"
     RETURN_CODE_OBSERVED=$?
     set -e
-    sed -i 's/\r//g' "$FBASE.stdout.observed"
-    sed -i 's#[a-zA-Z0-9\/\:]*/test/gamescripts/#/#g' "$FBASE.stdout.observed" # On wine absolute paths can be different
-    sed -i 's#[a-zA-Z0-9\/\:]*/test/embedded/#/#g' "$FBASE.stdout.observed" # On wine absolute paths can be different
+    perl -pi -e 's/\r//g' "$FBASE.stdout.observed"
+    perl -pi -e 's#[a-zA-Z0-9\/\:]*/test/gamescripts/#/#g' "$FBASE.stdout.observed" # On wine absolute paths can be different
+    perl -pi -e 's#[a-zA-Z0-9\/\:]*/test/embedded/#/#g' "$FBASE.stdout.observed" # On wine absolute paths can be different
 
     if [ "$RETURN_CODE_OBSERVED" -ne "$RETURN_CODE_EXPECTED" ]; then
         echo "  > FAIL: Return code mismatch, want $RETURN_CODE_EXPECTED got $RETURN_CODE_OBSERVED ==="
