@@ -263,7 +263,7 @@ int main(int argc, char **argv)
 				}
 				fclose(foo.file);
 #ifndef WIN32
-				if (strlen(tmp_file_name) > 0) {
+				if (!onlypreprocess && strlen(tmp_file_name) > 0) {
 					remove(tmp_file_name);
 				}
 #endif
