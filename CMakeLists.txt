@@ -6,6 +6,7 @@ project(${EXECUTABLE_NAME} C)
 
 # Option to build with musl libc for a portable, GLIBC-independent binary
 option(USE_MUSL "Build with musl libc (static, no GLIBC dependency)" OFF)
+option(SSLC_FORCE_32BIT "Build the legacy 32-bit compiler executable" OFF)
 
 if(USE_MUSL)
   # Use the 32-bit musl cross-compiler
@@ -14,8 +15,8 @@ if(USE_MUSL)
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
   # -m32 is implicit with i686 cross-compiler but set it explicitly for clarity
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -m32")
-else()
-  # Set 32-bit flag for all targets because it segfaults on 64-bit
+elseif(SSLC_FORCE_32BIT)
+  # Retain an explicit way to build the legacy 32-bit executable.
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -m32")
 endif()
 

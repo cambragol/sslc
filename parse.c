@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <setjmp.h>
+#include <stdint.h>
 
 #include "parse.h"
 #include "parselib.h"
@@ -315,7 +316,7 @@ char *getName(int offset, char *namelist) {
 */
 static int addName(char **namelist, char *name) {
 	unsigned short slen = strlen(name);
-	long tlen;
+	uint32_t tlen;
 	char *n = *namelist;
 	char *c;
 	int odd = 0;
@@ -328,13 +329,14 @@ static int addName(char **namelist, char *name) {
 
 	if (!n) {
 		n = (char*)malloc(4 + 2 + slen + 2);
-		*(long *)n = 2 + slen;
+		tlen = 2 + slen;
+		memcpy(n, &tlen, sizeof(tlen));
 		c = n + 4;
 	}
 	else {
 		int i;
 
-		tlen = *(long *)n;
+		memcpy(&tlen, n, sizeof(tlen));
 		i = findName(n, name);
 		if (i != -1)
 			return i;
@@ -346,8 +348,9 @@ static int addName(char **namelist, char *name) {
 		2 for ending length
 		*/
 		n = (char*)realloc(n, 4 + tlen + 2 + slen + 2);
-		*(long *)n = tlen + 2 + slen;
 		c = n + 4 + tlen;
+		tlen += 2 + slen;
+		memcpy(n, &tlen, sizeof(tlen));
 	}
 	*(unsigned short *)c = slen;
 	*(unsigned short *)(c + 2 + slen) = 0xffff;
@@ -359,7 +362,7 @@ static int addName(char **namelist, char *name) {
 
 static int addString(char **namelist, char *name) {
 	unsigned short slen = strlen(name);
-	long tlen;
+	uint32_t tlen;
 	char *n = *namelist;
 	char *c;
 	int odd = 0;
@@ -372,13 +375,14 @@ static int addString(char **namelist, char *name) {
 
 	if (!n) {
 		n = (char*)malloc(4 + 2 + slen + 2);
-		*(long *)n = 2 + slen;
+		tlen = 2 + slen;
+		memcpy(n, &tlen, sizeof(tlen));
 		c = n + 4;
 	}
 	else {
 		int i;
 
-		tlen = *(long *)n;
+		memcpy(&tlen, n, sizeof(tlen));
 		i = findString(n, name);
 		if (i != -1)
 			return i;
@@ -390,8 +394,9 @@ static int addString(char **namelist, char *name) {
 		2 for ending length
 		*/
 		n = (char*)realloc(n, 4 + tlen + 2 + slen + 2);
-		*(long *)n = tlen + 2 + slen;
 		c = n + 4 + tlen;
+		tlen += 2 + slen;
+		memcpy(n, &tlen, sizeof(tlen));
 	}
 	*(unsigned short *)c = slen;
 	*(unsigned short *)(c + 2 + slen) = 0xffff;
@@ -475,18 +480,19 @@ static void assignVariable(VariableList *v, int which, LexData *what) {
 	v->variables[which].initialized = 1;
 }
 
-static void reference(int* numrefs, int** refs) {
+static void reference(int* numrefs, Reference** refs) {
 	if (!*refs) {
-		*refs = (int*)malloc(8 * 8);
+		*refs = (Reference*)malloc(8 * sizeof(**refs));
 //#ifndef BUILDING_DLL // Fakels: fixes list of references for sfall Script Editor Ext
-	} else if (refs[0][numrefs[0] * 2 - 2] == lexGetLineno(currentInputStream) && refs[0][numrefs[0] * 2 - 1] == (int)lexGetFilename(currentInputStream)) {
+	} else if (refs[0][numrefs[0] - 1].line == lexGetLineno(currentInputStream)
+		&& refs[0][numrefs[0] - 1].file == lexGetFilename(currentInputStream)) {
 		return;
 //#endif
 	} else if (!(numrefs[0] % 8)) {
-		*refs = (int*)realloc(*refs, (numrefs[0] + 9) * 8);
+		*refs = (Reference*)realloc(*refs, (numrefs[0] + 8) * sizeof(**refs));
 	}
-	refs[0][numrefs[0] * 2] = lexGetLineno(currentInputStream);
-	refs[0][numrefs[0] * 2 + 1] = (int)lexGetFilename(currentInputStream);
+	refs[0][numrefs[0]].line = lexGetLineno(currentInputStream);
+	refs[0][numrefs[0]].file = lexGetFilename(currentInputStream);
 	numrefs[0]++;
 }
 

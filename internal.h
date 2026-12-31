@@ -473,10 +473,8 @@ extern void     do_pragma( void);
                 /* Process #pragma directive    */
 extern void     do_old( void);
                 /* Process older directives     */
-#if ! HOST_HAVE_STPCPY
-extern char *   stpcpy( char * dest, const char * src);
-                /* Non-Standard library function*/
-#endif
+extern char *   mcpp_stpcpy( char * dest, const char * src);
+                /* Internal string-copy helper; returns the terminating NUL. */
 
 /* directive.c  */
 extern void     clear_symtable( void);

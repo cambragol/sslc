@@ -26,14 +26,10 @@ typedef struct {
    };
 } Value;
 
-#ifdef BUILDING_DLL
-
 typedef struct {
 	int line;
 	const char* file;
 } Reference;
-
-#endif
 
 #define V_LOCAL    1
 #define V_GLOBAL   2
@@ -41,7 +37,7 @@ typedef struct {
 #define V_EXPORT   4
 typedef struct {
    int name;   /* offset into program or procedure's namelist */
-   int* references;
+   Reference* references;
    int numRefs;
    Value value;
    int type;   // this type is where it was declared
@@ -89,7 +85,7 @@ typedef struct {
    int numArgs;
    int defined;
    VariableList variables;
-   int* references;
+   Reference* references;
    int numRefs;
    int uses;
    int declared;

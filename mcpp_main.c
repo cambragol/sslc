@@ -332,7 +332,7 @@ fatal_error_exit:
     clear_symtable();
 
     if (errors > 0 && option_flags.no_source_line == FALSE) {
-        mcpp_fprintf( ERR, "\n%d error%s in preprocessor.\n",
+        mcpp_fprintf( ERR, "%d error%s in preprocessor.\n",
                 errors, (errors == 1) ? "" : "s");
     }
     return  (errors > 0) ? IO_ERROR : IO_SUCCESS;
@@ -590,7 +590,7 @@ static void do_pragma_op( void)
                 && defp->nargs == DEF_PRAGMA) {     /* _Pragma() operator   */
             if (prev) {
                 putout( output);    /* Putout the previous sequence */
-                cp1 = stpcpy( output, "pragma ");   /* From top of buffer   */
+                cp1 = mcpp_stpcpy( output, "pragma ");   /* From top of buffer   */
             }
             /* is_macro() already read over possible spaces after _Pragma   */
             *cp1++ = get_ch();                              /* '('  */
@@ -723,7 +723,7 @@ static void devide_line(
             *out_ptr++ = '\n';                  /* Append newline   */
             *out_ptr = EOS;
             put_a_line( out);           /* Putout the former tokens */
-            wp = out_ptr = stpcpy( out, save);      /* Restore the token    */
+            wp = out_ptr = mcpp_stpcpy( out, save);      /* Restore the token    */
             free( save);
         } else {                            /* Still in size        */
             out_ptr = wp;                   /* Advance the pointer  */

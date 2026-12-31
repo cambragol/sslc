@@ -712,7 +712,7 @@ static char *   norm_path(
     if (*start != '/') {    /* Relative path to current directory   */
         /* Make absolute path   */
         abs_path = xmalloc( len + strlen( cur_work_dir) + 1);
-        cp1 = stpcpy( abs_path, cur_work_dir);
+        cp1 = mcpp_stpcpy( abs_path, cur_work_dir);
         strcpy( cp1, start);
         free( norm_name);
         norm_name = abs_path;
@@ -820,7 +820,7 @@ int     do_include(
                                 /* Expand any macros in the line    */
             if (header + PATHMAX < hp + (int) (workp - work_buf))
                 cfatal( toolong_fname, header, 0L, work_buf);
-            hp = stpcpy( hp, work_buf);
+            hp = mcpp_stpcpy( hp, work_buf);
             while (char_type[ c = get_ch()] & HSP)
                 *hp++ = c;
         }
@@ -1735,8 +1735,7 @@ static int  mcpp_getopt(
     return  c;
 }
 
-#if ! HOST_HAVE_STPCPY
-char *  stpcpy(
+char *  mcpp_stpcpy(
     char *          dest,
     const char *    src
 )
@@ -1751,7 +1750,6 @@ char *  stpcpy(
         ;
     return  d - 1;
 }
-#endif
 
 void    clear_filelist( void)
 /*
